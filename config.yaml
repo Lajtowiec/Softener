@@ -1,0 +1,93 @@
+version: 1
+
+# Priorytet wyboru trybu pracy (Twoja kolejność)
+selector_priority:
+  - solo
+  - twin_alternating
+  - parallel_2
+  - parallel_3
+  - progressive_flow
+  - series
+
+# Dawkowanie soli na 1 kg żywicy (g/kg) – wg Twoich wytycznych
+salt_dose_g_per_kg:
+  downflow:
+    low: 160       # oszczędna / niska wydajność
+    typical: 200   # typowa
+    high: 240      # maksymalna dla bardzo twardej
+  upflow:
+    low: 80
+    typical: 120
+    high: 160
+
+# Gęstość nasypowa żywicy (przydatne do przeliczeń L↔kg)
+resin_bulk_density_kg_per_l: 0.85
+
+# Dane przepływowe i „ramy” doboru dla głowic Clack (z Twoich tabel)
+heads:
+  WS1:
+    service_flow_m3h: 6.1
+    backwash_m3h: 6.1
+    dlfc_inch: "1"
+    blfc_inch: "1/2"
+    injector_table: "WS1"
+  WS1.25:
+    service_flow_m3h: 7.7
+    backwash_m3h: 7.3
+    dlfc_inch: "1"
+    blfc_inch: "1/2"
+    injector_table: "WS1.25"
+  WS1.5P:     # plastik
+    service_flow_m3h: 13.6
+    backwash_m3h: 9.8
+    dlfc_inch: "1"
+    blfc_inch: "1/2"
+  WS1.5:
+    service_flow_m3h: 15.9
+    backwash_m3h: 11.8
+    dlfc_inch: "1"   # opcjonalnie 1.25” z V3079BSPT
+    blfc_inch: "1/2"
+  WS2:
+    service_flow_m3h: 26.1
+    backwash_m3h: 18.2
+    dlfc_inch: "1"   # lub 1.5” (V3080BSPT) zależnie od zbiornika
+    blfc_inch: "1/2"
+  WS2QC:
+    service_flow_m3h: 28.4
+    backwash_m3h: 19.3
+    dlfc_inch: "1"   # lub 1.5”
+    blfc_inch: "1/2"
+  WS2H:
+    service_flow_m3h: 28.4
+    backwash_m3h: 28.4
+    dlfc_inch: "1.5-2"
+    blfc_inch: "1/2"
+  WS3:
+    service_flow_m3h: 56.8
+    backwash_m3h: 50.0
+    dlfc_inch: "2-3"
+    blfc_inch: "1/2"
+
+# Proponowane zbiorniki solankowe (przykładowe „koszyki” do wyświetlenia)
+brine_tank_suggestions:
+  - code: BT-100
+    volume_l: 100
+    salt_capacity_kg: 75
+  - code: BT-200
+    volume_l: 200
+    salt_capacity_kg: 150
+  - code: BT-300
+    volume_l: 300
+    salt_capacity_kg: 225
+
+# Domyślne czasy etapów regeneracji (min) – do wyświetlania/edytowania w UI
+regen_steps_minutes:
+  backwash: 10
+  brine_draw_slow_rinse: 60
+  fast_rinse: 10
+  refill: 8
+  settle: 0
+
+# Flagi możliwości
+mixing_valve_available: true
+upflow_available: true

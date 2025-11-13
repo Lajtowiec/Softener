@@ -1,0 +1,126 @@
+# data/brine_tanks.yaml
+# Katalog zbiorników solanki (brine tanks) – dane eksploatacyjne i geometryczne
+
+units:
+  kg_per_L: "kg/L"
+  g_per_L: "g/L"
+  mm_to_inch: 0.03937
+  l_to_m3: 0.001
+
+brine_tanks:
+  BTS-70:
+    code: "CN-BTS-70-K"
+    volume_l: 70
+    salt_capacity_kg: 70
+    usable_volume_l: 60
+    width_mm: 380
+    depth_mm: 380
+    height_mm: 820
+    volume_under_grid_l: 12
+    compatible_blfc_inch: 3/8
+    typical_refill_rate_lpm: 1.9
+    notes: >
+      Mały zbiornik solanki, do zmiękczaczy do 25 L żywicy.
+      Umożliwia 1–2 regeneracje przy typowej dawce soli 150 g/L żywicy.
+
+  BTS-100:
+    code: "CN-BTS-100-K"
+    volume_l: 100
+    salt_capacity_kg: 100
+    usable_volume_l: 85
+    width_mm: 400
+    depth_mm: 400
+    height_mm: 890
+    volume_under_grid_l: 15
+    compatible_blfc_inch: 3/8
+    typical_refill_rate_lpm: 1.9
+    notes: >
+      Standardowy zbiornik solanki, stosowany dla kolumn 10×44–12×52.
+      Pozwala na 2–3 regeneracje w zależności od dawki soli.
+
+  BTS-150:
+    code: "CN-BTS-150-K"
+    volume_l: 150
+    salt_capacity_kg: 150
+    usable_volume_l: 130
+    width_mm: 450
+    depth_mm: 450
+    height_mm: 1030
+    volume_under_grid_l: 20
+    compatible_blfc_inch: 3/8
+    typical_refill_rate_lpm: 1.9
+    notes: >
+      Zbiornik dla zmiękczaczy o objętości 75–150 L żywicy.
+      Zapewnia 3–4 regeneracje i stabilne stężenie solanki.
+
+  BTS-200:
+    code: "CN-BTS-200-K"
+    volume_l: 200
+    salt_capacity_kg: 200
+    usable_volume_l: 175
+    width_mm: 500
+    depth_mm: 500
+    height_mm: 1080
+    volume_under_grid_l: 25
+    compatible_blfc_inch: 1/2
+    typical_refill_rate_lpm: 3.8
+    notes: >
+      Zbiornik do większych instalacji z głowicami WS1.5 / WS2.
+      Typowa liczba regeneracji: 4–6 (dawka 160 g/L).
+
+  BTS-300:
+    code: "CN-BTS-300-K"
+    volume_l: 300
+    salt_capacity_kg: 300
+    usable_volume_l: 260
+    width_mm: 600
+    depth_mm: 600
+    height_mm: 1150
+    volume_under_grid_l: 35
+    compatible_blfc_inch: 1/2
+    typical_refill_rate_lpm: 3.8
+    notes: >
+      Zbiornik dla kolumn 16×65–21×62.
+      Odpowiedni dla układów Twin i Parallel.
+      Zapas soli wystarcza na 6–8 regeneracji.
+
+  BTS-500:
+    code: "CN-BTS-500-K"
+    volume_l: 500
+    salt_capacity_kg: 500
+    usable_volume_l: 440
+    width_mm: 700
+    depth_mm: 700
+    height_mm: 1250
+    volume_under_grid_l: 50
+    compatible_blfc_inch: 1/2
+    typical_refill_rate_lpm: 3.8
+    notes: >
+      Duży zbiornik przemysłowy dla układów WS2 i WS2QC.
+      Umożliwia 10+ regeneracji bez dosypywania soli.
+
+  BTS-1000:
+    code: "CN-BTS-1000-K"
+    volume_l: 1000
+    salt_capacity_kg: 1000
+    usable_volume_l: 880
+    width_mm: 950
+    depth_mm: 950
+    height_mm: 1500
+    volume_under_grid_l: 90
+    compatible_blfc_inch: 1"
+    typical_refill_rate_lpm: 8.3
+    notes: >
+      Zbiornik dla bardzo dużych instalacji z głowicami WS3.
+      Umożliwia 15–20 regeneracji w zależności od dawek soli i pojemności kolumn.
+
+selection_rules:
+  description: >
+    Algorytm doboru zbiornika solanki:
+    1. Oblicz całkowitą dawkę soli na jedną regenerację (g NaCl/L żywicy × ilość żywicy).
+    2. Oblicz masę soli dla jednej regeneracji [kg].
+    3. Wybierz zbiornik, którego salt_capacity_kg ≥ 3 × masa soli na 1 regenerację.
+       (minimalnie 3 regeneracje z jednego zasypu).
+    4. Sprawdź zgodność BLFC z głowicą i prędkością napełniania (refill_rate).
+  min_regenerations_buffer: 3
+  default_refill_density_kg_per_L: 1.2

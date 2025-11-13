@@ -1,0 +1,98 @@
+# data/salt_regen.yaml
+# Profile soli, tryby regeneracji, BLFC i czasy etapów.
+
+defaults:
+  brine_concentration_kg_per_l: 0.30     # ~300 g NaCl / L (25–26% roztwór)
+  # Bezpieczne widełki czasu napełniania solanki (refill) – realnie zależy od BLFC i dawki.
+  refill_time_min_max_min: [8, 45]       # [min, min]; jeśli krócej/dłużej – dobieramy inną wkładkę BLFC
+  # Jeśli nie mamy mapowania "inżektor → rzeczywisty przepływ zasysania", celujemy w czas zasysania:
+  target_brine_draw_total_min: [30, 60]  # łączny czas brine draw + slow rinse (min)
+
+salt_profiles_g_per_kg_resin:
+  # wybór w GUI: "niska / ekonomiczna", "standard", "wysoka / maksymalna"
+  low:
+    label: "Niska (wydajnościowa)"
+    range: [100, 120]
+    note: "dla UP-flow lub niskich twardości; minimalizacja soli"
+  standard:
+    label: "Standard"
+    range: [140, 200]
+    note: "typowa eksploatacja / kompromis sól↔pojemność"
+  high:
+    label: "Wysoka (maksymalna)"
+    range: [240, 300]
+    note: "bardzo twarda woda / maks. pojemność robocza"
+
+regen_modes:
+  downflow:
+    label: "Współprądowa (DF)"
+    salt_multiplier: 1.00    # bazowe zużycie
+    efficiency_note: "większa dawka soli w porównaniu do UP"
+  upflow:
+    label: "Przeciwprądowa (UP)"
+    salt_multiplier: 0.80    # UP zwykle 15–25% mniej soli
+    efficiency_note: "bardziej efektywna – mniejsze dawki soli"
+
+# BLFC – dobór przepływu napełniania solanki tak, by czas refill był w akceptowalnym oknie
+blfc:
+  # Dostępne wkładki (gpm) – dobór najbliższej tak, by zmieścić się w oknie czasu napełniania.
+  available_gpm: [0.25, 0.50, 1.00]
+  default_gpm: 0.50
+  selection_rules:
+    # Obliczenia:
+    # 1) sól [kg] = resin_mass_kg * dawka [kg/kg]
+    # 2) objętość solanki do napełnienia [L] = sól [kg] / 0.30 [kg/L]
+    # 3) czas refill [min] = objętość [L] / (BLFC_gpm * 3.785)
+    # Wybierz BLFC tak, by czas refill ∈ [8, 45] min (lub najbliżej).
+    method: "nearest_time_window"
+
+# Etapy regeneracji – czasy docelowe (zależne od powierzchni złoża i hydrauliki)
+stages:
+  backwash:
+    # Dla żywicy kationitowej typowa intensywność płukania: ok. 10–12 gpm/ft².
+    target_rate_gpm_per_sqft: 10.0
+    duration_min_per_sqft: [8, 12]   # widełki „na ft²” – aplikacja przelicza: time = clamp(area*8, area*12)
+    default_min_for_1sqft: 10        # wartość domyślna dla 1.0 ft²
+    notes: "zwiększ, gdy woda mętna/żelazo; zmniejsz przy ograniczeniach hydraulicznych"
+  brine_draw_slow_rinse:
+    # Jeśli brak danych o realnym przepływie inżektora – celujemy całkowicie w okno 30–60 min.
+    total_min_window: [30, 60]
+    split_ratio_draw_to_rinse: [0.6, 0.4]  # np. 60% czasu na zasysanie solanki, 40% na slow rinse
+    notes: "gdy znamy rzeczywisty brine draw rate – czas draw = objętość solanki / rate; reszta → slow rinse"
+  settle:
+    default_min: 3
+    range_min: [2, 5]
+  fast_rinse:
+    default_min: 8
+    range_min: [5, 12]
+  brine_refill:
+    # liczony z BLFC i dawki soli; tu tylko bezpieczne ograniczenia:
+    enforce_time_window_min: [8, 45]
+    prefer_midpoint_min: 20
+
+# Profile sterowników (kolejność i nazwy etapów – do generatora programów)
+controller_sequences:
+  # W Clack CI/EI/CK/CN kolejność dla DF/UP jest funkcjonalnie taka sama – różni się kierunek przepływu.
+  generic:
+    order: [backwash, brine_draw_slow_rinse, settle, fast_rinse, brine_refill]
+    notes: "UP/DF rozróżnia kierunek i dawkę; kolejność etapów pozostaje jak w CI/EI/CK/CN"
+  # Na przyszłość można rozszerzyć: CK (Progressive), System Controller, itp.
+
+# Reguły bezpieczeństwa (sanity checks)
+safety:
+  # Nie pozwól dobrać dawki < 80 g/kg ani > 350 g/kg (ekstremalne przypadki wymagają świadomego override)
+  min_g_per_kg: 80
+  max_g_per_kg: 350
+  # Ogranicz intensywność backwash – kiedy hydraulika instalacji jest niższa:
+  min_backwash_rate_gpm_per_sqft: 6
+  max_backwash_rate_gpm_per_sqft: 15
+  # Jeśli obliczony czas refill < 5 min → wymuś większą wkładkę BLFC; jeśli > 60 min → mniejszą lub podziel refill.
+  hard_refill_time_min_bounds: [5, 60]
+
+ui_presets:
+  # Przyciski szybkiego wyboru w interfejsie
+  salt_presets:
+    - { key: low_upflow,    label: "UP – niska (100–120 g/kg)",   profile: low,      regen: upflow }
+    - { key: std_downflow,  label: "DF – standard (140–200 g/kg)", profile: standard, regen: downflow }
+    - { key: high_downflow, label: "DF – wysoka (240–300 g/kg)",   profile: high,     regen: downflow }
+  blfc_presets_gpm: [0.25, 0.50, 1.00]

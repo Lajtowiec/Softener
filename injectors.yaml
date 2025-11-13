@@ -1,0 +1,62 @@
+# data/injectors.yaml
+# Katalog inżektorów Clack – zestawienie kolorów, symboli i wydajności.
+
+units:
+  gpm_to_lpm: 3.785
+  pressure_ref_bar: 3.0
+
+injectors:
+
+  # --- GŁOWICE WS1 / WS1VTT / WS1.25 ---
+  WS1:
+    - { symbol: "A", color: "czarny",  tank_down_in: 6,  tank_up_in: 8,  draw_gpm: 0.25, slow_rinse_gpm: 0.5, total_gpm: 0.75 }
+    - { symbol: "B", color: "brązowy", tank_down_in: 7,  tank_up_in: 9,  draw_gpm: 0.33, slow_rinse_gpm: 0.7, total_gpm: 1.0 }
+    - { symbol: "C", color: "fioletowy", tank_down_in: 8,  tank_up_in: 10, draw_gpm: 0.45, slow_rinse_gpm: 1.0, total_gpm: 1.45 }
+    - { symbol: "D", color: "czerwony", tank_down_in: 9,  tank_up_in: 12, draw_gpm: 0.60, slow_rinse_gpm: 1.3, total_gpm: 1.9 }
+    - { symbol: "E", color: "biały",    tank_down_in: 10, tank_up_in: 13, draw_gpm: 0.75, slow_rinse_gpm: 1.6, total_gpm: 2.3 }
+    - { symbol: "F", color: "niebieski", tank_down_in: 12, tank_up_in: 14, draw_gpm: 1.00, slow_rinse_gpm: 2.2, total_gpm: 3.2 }
+    - { symbol: "G", color: "żółty",    tank_down_in: 13, tank_up_in: 16, draw_gpm: 1.25, slow_rinse_gpm: 2.5, total_gpm: 3.75 }
+    - { symbol: "H", color: "zielony",  tank_down_in: 14, tank_up_in: 18, draw_gpm: 1.60, slow_rinse_gpm: 3.0, total_gpm: 4.6 }
+    - { symbol: "I", color: "pomarańczowy", tank_down_in: 16, tank_up_in: 21, draw_gpm: 2.10, slow_rinse_gpm: 3.5, total_gpm: 5.6 }
+    - { symbol: "J", color: "jasnoniebieski", tank_down_in: 18, tank_up_in: 21, draw_gpm: 2.5, slow_rinse_gpm: 4.2, total_gpm: 6.7 }
+    - { symbol: "K", color: "jasnozielony", tank_down_in: 21, tank_up_in: 24, draw_gpm: 3.0, slow_rinse_gpm: 5.0, total_gpm: 8.0 }
+
+  # --- GŁOWICE WS1.5 / WS1.5P ---
+  WS1.5:
+    - { symbol: "B", color: "fioletowy", tank_down_in: 12, draw_gpm: 0.8, slow_rinse_gpm: 1.5, total_gpm: 2.3 }
+    - { symbol: "C", color: "czerwony",  tank_down_in: 13, draw_gpm: 1.0, slow_rinse_gpm: 2.0, total_gpm: 3.0 }
+    - { symbol: "D", color: "biały",     tank_down_in: 14, draw_gpm: 1.2, slow_rinse_gpm: 2.4, total_gpm: 3.6 }
+    - { symbol: "E", color: "niebieski", tank_down_in: 16, draw_gpm: 1.6, slow_rinse_gpm: 3.0, total_gpm: 4.6 }
+    - { symbol: "F", color: "żółty",     tank_down_in: 18, draw_gpm: 2.0, slow_rinse_gpm: 3.8, total_gpm: 5.8 }
+    - { symbol: "G", color: "zielony",   tank_down_in: 21, draw_gpm: 2.5, slow_rinse_gpm: 4.5, total_gpm: 7.0 }
+    - { symbol: "H", color: "pomarańczowy", tank_down_in: 24, draw_gpm: 3.2, slow_rinse_gpm: 5.5, total_gpm: 8.7 }
+
+  # --- GŁOWICE WS2 / WS2QC ---
+  WS2:
+    - { symbol: "A", color: "czarny",  tank_down_in: 18, draw_gpm: 2.5, slow_rinse_gpm: 4.5, total_gpm: 7.0 }
+    - { symbol: "B", color: "brązowy", tank_down_in: 21, draw_gpm: 3.2, slow_rinse_gpm: 5.0, total_gpm: 8.2 }
+    - { symbol: "C", color: "fioletowy", tank_down_in: 24, draw_gpm: 4.0, slow_rinse_gpm: 6.0, total_gpm: 10.0 }
+    - { symbol: "D", color: "czerwony", tank_down_in: 30, draw_gpm: 6.0, slow_rinse_gpm: 8.0, total_gpm: 14.0 }
+    - { symbol: "E", color: "biały",   tank_down_in: 36, draw_gpm: 8.0, slow_rinse_gpm: 10.0, total_gpm: 18.0 }
+    - { symbol: "F", color: "niebieski", tank_down_in: 42, draw_gpm: 10.0, slow_rinse_gpm: 12.0, total_gpm: 22.0 }
+    - { symbol: "G", color: "żółty",   tank_down_in: 48, draw_gpm: 12.0, slow_rinse_gpm: 15.0, total_gpm: 27.0 }
+
+  # --- GŁOWICE WS3 ---
+  WS3:
+    - { symbol: "E", color: "biały",  tank_down_in: 36, draw_gpm: 8.0, slow_rinse_gpm: 10.0, total_gpm: 18.0 }
+    - { symbol: "F", color: "niebieski", tank_down_in: 42, draw_gpm: 12.0, slow_rinse_gpm: 15.0, total_gpm: 27.0 }
+    - { symbol: "G", color: "żółty",  tank_down_in: 48, draw_gpm: 15.0, slow_rinse_gpm: 18.0, total_gpm: 33.0 }
+    - { symbol: "H", color: "zielony", tank_down_in: 63, draw_gpm: 20.0, slow_rinse_gpm: 25.0, total_gpm: 45.0 }
+
+selection_rules:
+  description: >
+    Algorytm doboru inżektora:
+    1. Dla danej głowicy i średnicy zbiornika wybierz zakres symboli zgodny z katalogiem.
+    2. Wybierz symbol, dla którego przepływ draw_gpm zapewnia prędkość zasysania solanki
+       odpowiadającą pełnej regeneracji w czasie 25–40 min.
+    3. Dla regeneracji przeciwprądowej preferuj mniejsze inżektory (np. B–D),
+       aby uniknąć przelewania kolumny i zapewnić lepszy kontakt roztworu z żywicą.
+    4. Raportuj kolor i symbol w BOM-ie oraz czas zasysania (Draw) i płukania (Slow Rinse).
+
+  preferred_draw_time_min: [25, 40]
+  safety_max_total_flow_gpm: 45

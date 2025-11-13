@@ -1,0 +1,63 @@
+# data/rules_units.yaml
+
+hardness_input:
+  # Dozwolone formaty wejścia dla twardości/ładunku jonowego:
+  allowed_units:
+    - val_per_m3        # val/m3 (ładunek Ca/Mg na m3)
+    - g_CaCO3_per_L     # g CaCO3/L
+    - mg_CaCO3_per_L    # mg CaCO3/L
+    - dH                # stopnie niemieckie (°dH)
+
+conversions:
+  # Stałe konwersji — klasyczne wartości
+  dH_to_mgCaCO3_per_L: 17.848
+  mmol_to_mgCaCO3_per_L: 100.09
+  val_per_m3_to_gCaCO3_per_m3: 50.045   # 1 val/m3 ≈ 50.045 g CaCO3/m3
+  mg_per_L_to_g_per_m3: 1.0             # 1 mg/L = 1 g/m3
+  gCaCO3_per_L_to_gCaCO3_per_m3: 1000.0
+
+defaults:
+  temperature_C: 10
+
+  # Współczynniki bezpieczeństwa:
+  safety_factors:
+    service_flow: 1.10     # 10% zapasu dla Q_serwis
+    backwash_flow: 1.05    # 5% zapasu dla Q_płukania
+
+  # Właściwości solanki (do obliczeń BLFC / refill / regeneracji):
+  brine:
+    density_kg_per_L: 1.2          # gęstość nasyconej solanki przy 15–20°C
+    salt_purity_factor: 0.98       # czystość soli (NaCl)
+    NaCl_molar_mass_g_per_mol: 58.44
+
+  # Typowe zakresy dawek soli (NaCl) w zależności od trybu regeneracji:
+  salt_dose:
+    # wartości w g NaCl na 1 litr żywicy (nie na kg!)
+    downflow:
+      min: 160     # g/L żywicy — oszczędna regeneracja współprądowa
+      nominal: 200 # g/L — standardowa regeneracja współprądowa
+      max: 240     # g/L — maksymalna regeneracja dla bardzo twardej wody
+    counterflow:
+      min: 80      # g/L żywicy — minimalna dawka przy przeciwprądzie
+      nominal: 120 # g/L — standardowa regeneracja przeciwprądowa
+      max: 160     # g/L — maksymalna dla bardzo twardej wody
+
+  # Dodatkowe przeliczniki dla odniesienia:
+  salt_dose_per_kg_resin:
+    low_efficiency: 0.10   # 100 g NaCl/kg żywicy
+    standard: 0.18         # 180 g NaCl/kg żywicy
+    high_dose: 0.24        # 240 g NaCl/kg żywicy
+
+  # Domyślna metoda regeneracji (może być nadpisana przez użytkownika)
+  regeneration_mode_default: "downflow"
+
+flow_units:
+  service_m3h_label: "m³/h"
+  backwash_m3h_label: "m³/h"
+
+notes:
+  - "Program automatycznie rozpoznaje jednostki twardości i przelicza je na równoważnik mg CaCO₃/L."
+  - "Dawki soli zależą od metody regeneracji — downflow wymaga więcej, counterflow mniej."
+  - "Wartości można korygować w tym pliku bez potrzeby modyfikacji kodu programu."
+  - "W przyszłych wersjach zostanie uwzględniony także wybór metody regeneracji (parametr użytkownika)."
+

@@ -1,0 +1,147 @@
+# data/tanks_physical.yaml
+# Dane geometryczne i użytkowe zbiorników ciśnieniowych FRP (Clack/Structural)
+# Używane do doboru: DLFC, BLFC, objętości żywicy, powierzchni roboczej, czasu regeneracji itp.
+
+units:
+  volume_l_per_cuft: 28.3     # 1 ft³ = 28.3 L
+  area_sqft_per_inch2: 0.005454
+  inch_to_mm: 25.4
+
+tanks:
+  6x18:
+    diameter_in: 6
+    height_in: 18
+    area_ft2: 0.20
+    resin_l: 10
+    total_volume_l: 14
+    head_type: WS1
+    typical_dlfc: V3162-0020
+    typical_blfc: 0.25
+  8x35:
+    diameter_in: 8
+    height_in: 35
+    area_ft2: 0.35
+    resin_l: 25
+    total_volume_l: 33
+    head_type: WS1
+    typical_dlfc: V3162-0030
+    typical_blfc: 0.25
+  10x44:
+    diameter_in: 10
+    height_in: 44
+    area_ft2: 0.55
+    resin_l: 40
+    total_volume_l: 52
+    head_type: WS1
+    typical_dlfc: V3162-0040
+    typical_blfc: 0.25
+  12x52:
+    diameter_in: 12
+    height_in: 52
+    area_ft2: 0.79
+    resin_l: 75
+    total_volume_l: 94
+    head_type: WS1 / WS1.25
+    typical_dlfc: V3162-0060
+    typical_blfc: 0.50
+  14x65:
+    diameter_in: 14
+    height_in: 65
+    area_ft2: 1.07
+    resin_l: 100
+    total_volume_l: 120
+    head_type: WS1.25
+    typical_dlfc: V3190-0012
+    typical_blfc: 0.50
+  16x65:
+    diameter_in: 16
+    height_in: 65
+    area_ft2: 1.40
+    resin_l: 150
+    total_volume_l: 170
+    head_type: WS1.5
+    typical_dlfc: V3190-0020
+    typical_blfc: 0.50
+  18x65:
+    diameter_in: 18
+    height_in: 65
+    area_ft2: 1.77
+    resin_l: 200
+    total_volume_l: 225
+    head_type: WS1.5 / WS2
+    typical_dlfc: V3190-0025
+    typical_blfc: 1.00
+  21x62:
+    diameter_in: 21
+    height_in: 62
+    area_ft2: 2.41
+    resin_l: 300
+    total_volume_l: 330
+    head_type: WS2
+    typical_dlfc: V3079-0030
+    typical_blfc: 1.00
+  24x72:
+    diameter_in: 24
+    height_in: 72
+    area_ft2: 3.14
+    resin_l: 400
+    total_volume_l: 440
+    head_type: WS2 / WS2QC
+    typical_dlfc: V3080-0045
+    typical_blfc: 1.00
+  30x72:
+    diameter_in: 30
+    height_in: 72
+    area_ft2: 4.91
+    resin_l: 650
+    total_volume_l: 710
+    head_type: WS2 / WS2QC
+    typical_dlfc: V3080-0060
+    typical_blfc: 2.00
+  36x72:
+    diameter_in: 36
+    height_in: 72
+    area_ft2: 7.07
+    resin_l: 1000
+    total_volume_l: 1080
+    head_type: WS2H / WS3
+    typical_dlfc: V3051-0080
+    typical_blfc: 2.00
+  42x72:
+    diameter_in: 42
+    height_in: 72
+    area_ft2: 9.62
+    resin_l: 1300
+    total_volume_l: 1400
+    head_type: WS2H / WS3
+    typical_dlfc: V3051-0100
+    typical_blfc: 2.00
+  48x72:
+    diameter_in: 48
+    height_in: 72
+    area_ft2: 12.57
+    resin_l: 1600
+    total_volume_l: 1720
+    head_type: WS3
+    typical_dlfc: V3764-0120
+    typical_blfc: 3.00
+  63x86:
+    diameter_in: 63
+    height_in: 86
+    area_ft2: 21.6
+    resin_l: 2500
+    total_volume_l: 2800
+    head_type: WS3
+    typical_dlfc: V3764-0180
+    typical_blfc: 3.00
+
+selection_rules:
+  description: >
+    Dobór zbiornika:
+    1. Określ objętość żywicy [L] → wybierz najbliższy zbiornik, którego pojemność resin_l ≥ wymaganej.
+    2. Sprawdź, czy przepływ roboczy nie przekracza 15 gpm/ft².
+    3. Wybierz głowicę z dopasowanego zakresu (z rules_modes.yaml).
+    4. Automatycznie dopasuj DLFC i BLFC, jeśli nie zadeklarowano inaczej.
+  min_surface_ft2: 0.2
+  max_surface_ft2: 22
+  resin_fill_fraction: 0.66  # 2/3 objętości zbiornika to złoże robocze

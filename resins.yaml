@@ -1,0 +1,109 @@
+# data/resins.yaml
+# Właściwości żywic jonowymiennych kationitowych (sodowych) stosowanych do zmiękczania wody
+
+units:
+  g_per_l: "g/L"
+  kg_per_l: "kg/L"
+  CaCO3_capacity_g_per_L: "g CaCO3/L"
+  bulk_density_kg_per_L: "kg/L"
+
+resins:
+
+  Amberlite_HPR1100Na:
+    type: "kationit silnie kwaśny (Na+)"
+    manufacturer: "DuPont"
+    total_exchange_capacity_eq_per_L: 2.1
+    operating_capacity_gCaCO3_per_L:
+      low_salt: 140
+      nominal: 180
+      high_salt: 220
+    optimal_salt_dose_g_per_L:
+      min: 80
+      nominal: 160
+      max: 240
+    bulk_density_kg_per_L: 0.82
+    particle_size_mm: [0.3, 1.2]
+    max_operating_temp_C: 120
+    typical_applications: ["zmiękczanie wody przemysłowej", "woda kotłowa", "procesowa"]
+    notes: >
+      Żywica premium o wysokiej odporności osmotycznej i dużej szybkości regeneracji.
+      Zalecana do zastosowań przemysłowych i laboratoryjnych.
+
+  Lewatit_S1567:
+    type: "kationit silnie kwaśny (Na+)"
+    manufacturer: "Lanxess"
+    total_exchange_capacity_eq_per_L: 2.2
+    operating_capacity_gCaCO3_per_L:
+      low_salt: 150
+      nominal: 190
+      high_salt: 230
+    optimal_salt_dose_g_per_L:
+      min: 100
+      nominal: 180
+      max: 240
+    bulk_density_kg_per_L: 0.80
+    particle_size_mm: [0.3, 1.2]
+    max_operating_temp_C: 120
+    typical_applications: ["zmiękczanie wody przemysłowej", "systemy wysokowydajne"]
+    notes: >
+      Jedna z najczęściej stosowanych żywic na rynku.
+      Wysoka odporność na utleniacze i duża żywotność przy regeneracji współprądowej.
+
+  Purolite_C100E:
+    type: "kationit silnie kwaśny (Na+)"
+    manufacturer: "Purolite"
+    total_exchange_capacity_eq_per_L: 2.0
+    operating_capacity_gCaCO3_per_L:
+      low_salt: 130
+      nominal: 170
+      high_salt: 210
+    optimal_salt_dose_g_per_L:
+      min: 100
+      nominal: 160
+      max: 220
+    bulk_density_kg_per_L: 0.83
+    particle_size_mm: [0.3, 1.2]
+    max_operating_temp_C: 120
+    typical_applications: ["zmiękczanie wody pitnej", "układy domowe", "przemysł lekki"]
+    notes: >
+      Klasyczna żywica o dobrym stosunku ceny do wydajności.
+      Odpowiednia dla instalacji średniej wielkości i standardowych warunków pracy.
+
+  Dowex_HCRS_S:
+    type: "kationit silnie kwaśny (Na+)"
+    manufacturer: "Dow Chemical"
+    total_exchange_capacity_eq_per_L: 2.0
+    operating_capacity_gCaCO3_per_L:
+      low_salt: 135
+      nominal: 175
+      high_salt: 210
+    optimal_salt_dose_g_per_L:
+      min: 90
+      nominal: 160
+      max: 220
+    bulk_density_kg_per_L: 0.84
+    particle_size_mm: [0.3, 1.2]
+    max_operating_temp_C: 120
+    typical_applications: ["zmiękczanie wody przemysłowej", "chłodzenie", "kotły"]
+    notes: >
+      Sprawdzona żywica o stabilnych parametrach pracy.
+      Odpowiednia do systemów regenerowanych współprądowo.
+
+performance_correlation:
+  description: >
+    Korelacja wydajności żywicy z dawką soli (NaCl) przy regeneracji współprądowej.
+    Przy przeciwprądowej należy stosować mnożnik 1.25 dla efektywności przy mniejszych dawkach soli.
+  correlation_points:
+    - { salt_g_per_L: 80,  capacity_gCaCO3_per_L: 140 }
+    - { salt_g_per_L: 120, capacity_gCaCO3_per_L: 160 }
+    - { salt_g_per_L: 160, capacity_gCaCO3_per_L: 180 }
+    - { salt_g_per_L: 200, capacity_gCaCO3_per_L: 200 }
+    - { salt_g_per_L: 240, capacity_gCaCO3_per_L: 220 }
+
+selection_rules:
+  description: >
+    Dobór żywicy:
+    1. Dla wody o twardości < 15 °dH – standardowa żywica (Purolite, Dowex).
+    2. Dla wody przemysłowej lub wysokiej twardości > 15 °dH – Lewatit lub Amberlite.
+    3. Dla regeneracji przeciwprądowej – preferuj żywice monosferyczne (Amberlite HPR, Lewatit S1567).
+    4. W przypadku wysokiej zawartości Fe/Mn – stosować wersje odporne na zanieczyszczenia (Lewatit S108, Amberlite IR120 Na).

@@ -1,0 +1,163 @@
+# data/heads_tanks_map.yaml
+# Mapa głowic ↔ zbiorników ↔ DLFC/BLFC ↔ inżektory (zmiękczanie).
+# Źródła: Tabele (Cennik Detaliczny 2024 / wskaźniki przepływów i inżektorów).
+
+head_families:
+  WS1:
+    max_service_m3h: 6.1
+    max_backwash_m3h: 6.1
+    connection: '1"'
+    injector_family: V3010-1*
+    injector_map:     # downflow (powierzchnia), kolory – z tabel
+      A: { tank_dia_in: 6,  area_sqft: 0.20, color: "czarny" }
+      B: { tank_dia_in: 7,  area_sqft: 0.27, color: "brązowy" }
+      C: { tank_dia_in: 8,  area_sqft: 0.39, color: "fioletowy" }
+      D: { tank_dia_in: 9,  area_sqft: 0.44, color: "czerwony" }
+      E: { tank_dia_in: 10, area_sqft: 0.55, color: "biały" }
+      F: { tank_dia_in: 12, area_sqft: 0.79, color: "niebieski" }
+      G: { tank_dia_in: 13, area_sqft: 0.92, color: "żółty" }
+      H: { tank_dia_in: 14, area_sqft: 1.07, color: "zielony" }
+      I: { tank_dia_in: 16, area_sqft: 1.40, color: "pomarańczowy" }
+      J: { tank_dia_in: 18, area_sqft: 1.77, color: "jas. niebieski" }
+      K: { tank_dia_in: 21, area_sqft: 2.41, color: "jas. zielony", note: "21/24\"" }
+  WS1_25:
+    max_service_m3h: 7.7
+    max_backwash_m3h: 7.3
+    connection: '1.25"'
+    injector_family: V3010-1*  # WS1.25 używa tej samej rodziny symboli (wg katalogów z wariantami X-M08)
+  WS1_5P:
+    max_service_m3h: 13.6
+    max_backwash_m3h: 9.8
+    connection: '1.5" P'
+    injector_family: V3010-15*
+    injector_map:
+      B: { tank_dia_in: 12, area_sqft: 0.79, color: "fioletowy" }
+      C: { tank_dia_in: 13, area_sqft: 0.92, color: "czerwony" }
+      D: { tank_dia_in: 14, area_sqft: 1.07, color: "biały" }
+      E: { tank_dia_in: 16, area_sqft: 1.40, color: "niebieski" }
+      F: { tank_dia_in: 18, area_sqft: 1.77, color: "żółty" }
+      G: { tank_dia_in: 21, area_sqft: 2.41, color: "zielony" }
+      H: { tank_dia_in: 24, area_sqft: 3.14, color: "pomarańczowy" }
+  WS1_5:
+    max_service_m3h: 15.9
+    max_backwash_m3h: 11.8
+    connection: '1.5"'
+    injector_family: V3010-15*
+    injector_map: *id001  # taki sam jak WS1_5P
+  WS2:
+    max_service_m3h: 26.1
+    max_backwash_m3h: 18.2
+    connection: '2"'
+    injector_family: V3010-2*
+    injector_map:
+      A: { tank_dia_in: 18, area_sqft: 1.77 }
+      B: { tank_dia_in: 21, area_sqft: 2.41 }
+      C: { tank_dia_in: 24, area_sqft: 3.14 }
+      D: { tank_dia_in: 30, area_sqft: 4.91 }
+      E: { tank_dia_in: 36, area_sqft: 7.07 }
+      F: { tank_dia_in: 42, area_sqft: 9.62 }
+      G: { tank_dia_in: 48, area_sqft: 12.60 }
+  WS2_QC:
+    max_service_m3h: 28.4
+    max_backwash_m3h: 19.3
+    connection: '2" QC'
+    injector_family: V3010-2*
+    injector_map: *id002  # jak WS2
+  WS2H:
+    max_service_m3h: 28.4
+    max_backwash_m3h: 28.4
+    connection: '2"'
+    injector_family: V3010-2*
+    injector_map:
+      A: { tank_dia_in: 18, area_sqft: 1.77 }
+      B: { tank_dia_in: 21, area_sqft: 2.41 }
+      C: { tank_dia_in: 24, area_sqft: 3.14 }
+      D: { tank_dia_in: 30, area_sqft: 4.91 }
+      E: { tank_dia_in: 36, area_sqft: 7.07 }
+      F: { tank_dia_in: 42, area_sqft: 9.62 }
+      G: { tank_dia_in: 48, area_sqft: 12.60 }
+      H: { tank_dia_in: 63, area_sqft: 21.60, note: "dla >63\" zalecana pompa solanki" }
+  WS3:
+    max_service_m3h: 56.8
+    max_backwash_m3h: 50.0
+    connection: '3"'
+    injector_family: V3010-2*
+    injector_map: *id003  # identyczna rodzina; dla >63" – pompa solanki (uwaga jak wyżej)
+
+# Ujednolicona tabela powierzchni złoża (na podstawie tabel inżektorów)
+# Używana także do doboru dawki soli per objętość/masa żywicy (kroki 6-8).
+bed_surfaces_sqft_by_diameter:
+  6:  0.20
+  7:  0.27
+  8:  0.39
+  9:  0.44
+  10: 0.55
+  12: 0.79
+  13: 0.92
+  14: 1.07
+  16: 1.40
+  18: 1.77
+  21: 2.41
+  24: 3.14
+  30: 4.91
+  36: 7.07
+  42: 9.62
+  48: 12.60
+  63: 21.60
+
+# DLFC – obudowy i zakresy wkładek (dobór właściwej wartości w oparciu o hydraulikę)
+dlfc_housings:
+  '3/4"':
+    housing_code: V3162
+    range_gpm: [0.7, 10]      # wkładki 0.7…10 gpm
+    notes: "Typowo dla WS1/WS1.25; do kolana DLFC 3/4\""
+  '1"':
+    housing_code: V3008-02
+    range_gpm: [9, 25]
+    notes: "Z restryktorami V3190; pasuje do wielu WS1/WS1.25/WS1.5"
+  '1.25"':
+    housing_code: V3079BSPT
+    range_gpm: [~25, ~40]     # zakres zależny od wkładek; doprecyzujemy przy implementacji listy wkładek
+    notes: "Dla większych zbiorników/WS1.5"
+  '1.5"':
+    housing_code: V3080BSPT
+    range_gpm: [~40, ~60]     # do zweryfikowania w tabeli wkładek
+    notes: "Dla WS1.5/WS2"
+  '2"':
+    housing_code: V3051BSPT
+    range_gpm: [~60, ~100]    # zależnie od wkładki; do dużych zbiorników/WS2/WS2H/WS3
+    notes: "Wymaga obejmy (np. V3053) albo nypla – wg zestawu"
+  '3"':
+    housing_code: V3764BSPT
+    range_gpm: [~100, ~180]
+    notes: "Dla WS3 / bardzo duże zbiorniki"
+
+# BLFC – obudowy (przepływ solanki); konkretne wkładki (0.25/0.5/1.0 gpm) ustawimy w kroku dot. regeneracji
+blfc_housings:
+  '3/8"':
+    housing_code: V4144-01
+    typical_rates_gpm: [0.25, 0.5]   # typowe wkładki
+    notes: "Spotykane m.in. przy VTT/Impression"
+  '1/2"':
+    housing_code: V3552
+    typical_rates_gpm: [0.5, 1.0]    # typowe wkładki
+    applies_for_tanks_dia_in: [18, 21, 24]
+  generic_note: "Dobór BLFC zależy od docelowej dawki NaCl i czasu napełniania; ustawimy algorytmicznie."
+
+# Zbiorniki solanki – podpowiedzi (propozycja; właściwe sugerowanie dodamy w kroku ze scenariuszami soli)
+# W praktyce wybór pojemności (np. 100/150/200 l) łączymy z objętością żywicy i docelową dawką NaCl.
+brine_tank_suggestions:
+  small:  { nominal_l: 75-100,  comment: "pojedyncze WS1, niskie dawki NaCl / rzadsze regeneracje" }
+  medium: { nominal_l: 150-200, comment: "WS1.25/WS1.5 lub częstsze regeneracje" }
+  large:  { nominal_l: 300+,    comment: "WS2/WS2H/WS3 lub bardzo duże dawki" }
+
+# Powiązanie „rodzina głowic → zalecane średnice zbiorników żywicy” (do filtrowania GUI)
+recommended_tanks_by_head:
+  WS1:    [6, 7, 8, 9, 10, 12, 13, 14, 16, 18]
+  WS1_25: [8, 9, 10, 12, 13, 14, 16, 18]
+  WS1_5P: [13, 14, 16, 18, 21, 24]
+  WS1_5:  [13, 14, 16, 18, 21, 24]
+  WS2:    [18, 21, 24, 30, 36, 42, 48]
+  WS2_QC: [18, 21, 24, 30, 36, 42, 48]
+  WS2H:   [21, 24, 30, 36, 42, 48, 63]
+  WS3:    [30, 36, 42, 48, 63]

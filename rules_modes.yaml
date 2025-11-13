@@ -1,0 +1,198 @@
+# data/rules_modes.yaml
+# Reguły doboru trybu pracy układu zmiękczaczy Clack.
+# Decyzja zależy od: Q_serwis [m3/h], wymaganej dostępności (uptime), wzorca zużycia,
+# okna regeneracji, dostępnego Q płukania (DLFC), miejsca (footprint), budżetu
+# oraz ograniczeń przyłączeniowych (DN).
+
+globals:
+  # Współczynniki bezpieczeństwa przy kwalifikacji trybu
+  safety:
+    service_flow_margin: 1.10      # 10% zapasu na serwisie
+    backwash_flow_margin: 1.05     # 5% zapasu na płukaniu
+  # Minimalne okno na pełen cykl regeneracji (konfiguracja bazowa, będzie nadpisane per żywica)
+  min_regen_window_min: 90
+  # Priorytety celu (używane gdy kilka trybów spełnia kryteria równocześnie)
+  objective_priority_order: [ "uptime", "salt_efficiency", "capex", "footprint" ]
+
+# Metadane dot. głowic (spięte później z mapami przepływów i tabelami DLFC/BLFC)
+head_families:
+  WS1:    { max_service_m3h: 6.1,  max_backwash_m3h: 6.1,   conn: "1\"" }
+  WS1_25: { max_service_m3h: 7.7,  max_backwash_m3h: 7.3,   conn: "1.25\"" }
+  WS1_5P: { max_service_m3h: 13.6, max_backwash_m3h: 9.8,   conn: "1.5\" P" }
+  WS1_5:  { max_service_m3h: 15.9, max_backwash_m3h: 11.8,  conn: "1.5\"" }
+  WS2:    { max_service_m3h: 26.1, max_backwash_m3h: 18.2,  conn: "2\"" }
+  WS2_QC: { max_service_m3h: 28.4, max_backwash_m3h: 19.3,  conn: "2\" QC" }
+  WS2H:   { max_service_m3h: 28.4, max_backwash_m3h: 28.4,  conn: "2\"" }
+  WS3:    { max_service_m3h: 56.8, max_backwash_m3h: 50.0,  conn: "3\"" }
+
+modes:
+
+  solo:
+    label: "Pojedyncza kolumna (SOLO)"
+    columns: 1
+    uptime: "niski/średni"     # podczas regeneracji brak produkcji
+    salt_efficiency: "dobra"
+    capex: "niski"
+    footprint: "najmniejszy"
+    allowed_heads: [WS1, WS1_25, WS1_5P, WS1_5, WS2, WS2_QC, WS2H, WS3]
+    use_when:
+      - "Q_serwis ≤ head.max_service_m3h * safety.service_flow_margin"
+      - "Dopuszczalna jest przerwa na regenerację w oknie min. globals.min_regen_window_min"
+    avoid_when:
+      - "Wymagana ciągłość dostaw (brak okna na regenerację)"
+    notes:
+      - "Najprostszy układ, najtańszy w montażu."
+      - "Brak redundancji: podczas regen. produkcja = 0."
+      - "Wymaga zapewnienia Q płukania ≥ wymagania zbiornika (DLFC) * safety.backwash_flow_margin."
+
+  twin_alternating:
+    label: "Twin Alternating (2 kolumny na zmianę)"
+    columns: 2
+    uptime: "wysoki"           # ciągła produkcja: jedna pracuje, druga w rezerwie/regeneracji
+    salt_efficiency: "bardzo dobra"
+    capex: "średni"
+    footprint: "średni"
+    allowed_heads: [WS1, WS1_25, WS1_5P, WS1_5, WS2, WS2_QC, WS2H]
+    use_when:
+      - "Wymagana ciągłość dostaw (brak przerw na regen.)"
+      - "Q_serwis ≤ 1 * head.max_service_m3h * safety.service_flow_margin"
+      - "Wzorzec zużycia nieregularny / z pikami – alternacja bilansuje cykle"
+    avoid_when:
+      - "Brak wystarczającego Q płukania w danym obiekcie dla wybranego zbiornika"
+    notes:
+      - "Każda kolumna musi samodzielnie spełnić Q_serwis."
+      - "Bardzo dobra efektywność soli przy dobrze dobranej dawce i CF/UF."
+
+  parallel_2:
+    label: "Parallel 2 (2 kolumny równolegle)"
+    columns: 2
+    uptime: "średni/wysoki"    # w czasie regen. jednej kolumny druga produkuje ~50% Q
+    salt_efficiency: "dobra"
+    capex: "średni"
+    footprint: "średni"
+    allowed_heads: [WS1_25, WS1_5P, WS1_5, WS2, WS2_QC, WS2H, WS3]
+    use_when:
+      - "Wymagany Q_serwis > 1 * head.max_service_m3h i ≤ 2 * head.max_service_m3h * safety.service_flow_margin"
+      - "Dostępny Q płukania pozwala na płukanie jednej kol. przy pracy drugiej (hydraulika i odpływ)"
+      - "Akceptowalny chwilowy spadek wydajności podczas regen. jednej z kolumn"
+    avoid_when:
+      - "Wymagana pełna ciągłość Q nominalnego podczas regen. (wtedy rozważyć Progressive Flow 3–4)"
+    notes:
+      - "Równoległe dzielenie przepływu, mniejsze prędkości liniowe przez złoże."
+      - "Każda kolumna ma własny cykl regen.; planować okna, by nie zachodziły jednocześnie."
+
+  parallel_3:
+    label: "Parallel 3 (3 kolumny równolegle)"
+    columns: 3
+    uptime: "wysoki"
+    salt_efficiency: "dobra"
+    capex: "wyższy"
+    footprint: "większy"
+    allowed_heads: [WS1_5, WS2, WS2_QC, WS2H, WS3]
+    use_when:
+      - "Wymagany Q_serwis > 2 * head.max_service_m3h i ≤ 3 * head.max_service_m3h * safety.service_flow_margin"
+      - "Ciągłość dostaw jest ważna, ale akceptujesz spadek do ~2/3 Q podczas regen. jednej kolumny"
+    avoid_when:
+      - "Brak miejsca na trzy zbiorniki lub brak Q płukania dla wybranych średnic"
+    notes:
+      - "Poprawa elastyczności pracy i mniejsze wahania Q przy regen."
+
+  series:
+    label: "Series (szeregowo)"
+    columns: 2
+    uptime: "średni"
+    salt_efficiency: "średnia"
+    capex: "średni"
+    footprint: "średni"
+    allowed_heads: [WS1, WS1_25, WS1_5P, WS1_5, WS2]
+    use_when:
+      - "Wymagany bardzo niski residual twardości (polerowanie) lub specyficzny profil jakości na wyjściu"
+      - "Krótkie cykle na I stopniu, II stopień wydłuża żywotność i stabilność jakości"
+    avoid_when:
+      - "Priorytetem jest maks. Q i prosta hydraulika — wtedy preferuj równoległy"
+    notes:
+      - "Druga kolumna może pracować z niższą dawką soli; możliwy mix DF/CF."
+      - "Wydajność ogranicza węższy element układu."
+
+  progressive_flow:
+    label: "Progressive Flow (PF, 2–4 kolumny)"
+    columns: "2–4"
+    uptime: "bardzo wysoki"
+    salt_efficiency: "dobra/bardzo dobra"
+    capex: "wyższy"
+    footprint: "większy"
+    allowed_heads: [WS1, WS1_25, WS1_5, WS2]
+    use_when:
+      - "Zmienny profil zapotrzebowania (piki), wymagana wysoka ciągłość i skalowanie Q"
+      - "Q_serwis może okresowo przekraczać 1×head.max_service_m3h — kolejne kolumny dołączane przepływem"
+    avoid_when:
+      - "Prosty, stały profil Q + ograniczony budżet — PF bywa nadmiarowy"
+    notes:
+      - "Wymaga kabli ProgFlow (V4244/V4245) i właściwych sterowników (CK/CN)."
+      - "Dobre połączenie z CF (counter-flow) dla oszczędności soli."
+
+  sbf:
+    label: "SBF (Stage-By-Flow, WS2H/WS3, do 16 zbiorników)"
+    columns: "2–16"
+    uptime: "maksymalny"
+    salt_efficiency: "dobra"
+    capex: "wysoki"
+    footprint: "duży"
+    allowed_heads: [WS2H, WS3]
+    use_when:
+      - "Bardzo duże i zmienne przepływy procesowe, konieczne skalowanie stopniowane"
+      - "Wysoka niezawodność i modularność ważniejsze niż CAPEX"
+    avoid_when:
+      - "Małe i średnie instalacje"
+    notes:
+      - "Stopniowe dołączanie/odłączanie zbiorników zależnie od Q."
+      - "Wymaga spójnego planu hydrauliki, odpływu i zasilania."
+
+# Decyzja inicjalna (heurystyka). Selektor wybiera tryb wg kolejności:
+selector_priority:
+  - solo
+  - twin_alternating
+  - parallel_2
+  - parallel_3
+  - progressive_flow
+  - series
+
+decision_criteria:
+  # Warunki wejściowe, które UI / backend ma dostarczyć:
+  required_inputs:
+    - Q_service_required_m3h           # wymagany ciągły Q serwisowy
+    - backwash_capacity_m3h            # ile realnie obiekt da rady na płukania (zapas kanalizacji/pompy)
+    - regen_window_min                  # dostępne okno regeneracji (minuty)
+    - need_continuous_supply_bool       # czy wymagana ciągłość dostaw (TAK/NIE)
+    - footprint_limit_bool              # ograniczone miejsce (TAK/NIE)
+    - budget_level: [low, medium, high]
+    - demand_profile: [steady, variable, peaky]
+  rules:
+    - id: prefer_twin_if_continuous
+      if: "need_continuous_supply_bool == true and Q_service_required_m3h <= head.max_service_m3h * safety.service_flow_margin"
+      then: "twin_alternating"
+    - id: prefer_pf_if_peaky
+      if: "demand_profile in ['variable','peaky'] and budget_level != 'low' and Q_service_required_m3h > head.max_service_m3h"
+      then: "progressive_flow"
+    - id: use_parallel_2_if_midband
+      if: "Q_service_required_m3h > head.max_service_m3h and Q_service_required_m3h <= 2 * head.max_service_m3h * safety.service_flow_margin"
+      then: "parallel_2"
+    - id: use_parallel_3_if_highband
+      if: "Q_service_required_m3h > 2 * head.max_service_m3h and Q_service_required_m3h <= 3 * head.max_service_m3h * safety.service_flow_margin"
+      then: "parallel_3"
+    - id: prefer_series_for_polishing
+      if: "target_residual_hardness_mgL is not None and target_residual_hardness_mgL <= 10"
+      then: "series"
+    - id: fallback_solo
+      if: "Q_service_required_m3h <= head.max_service_m3h * safety.service_flow_margin and need_continuous_supply_bool == false"
+      then: "solo"
+
+hydraulic_constraints:
+  # Minimalne wymagania hydrauliczne, które muszą być spełnione, aby tryb był możliwy.
+  # (Konkrety DLFC/BLFC będą w dedykowanych mapach dla zbiorników.)
+  backwash:
+    note: "Sprawdź DLFC dobrany do zbiornika: backwash_capacity_m3h ≥ DLFC_required * safety.backwash_flow_margin."
+  distribution:
+    parallel_note: "Dla Parallel/PF/SBF – zapewnij symetryczną hydraulikę i równomierny podział przepływu."
+  drains:
+    note: "Odpływ musi przyjąć maksymalny chwilowy zrzut płukania."

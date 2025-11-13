@@ -1,0 +1,87 @@
+# data/dlfc_catalog.yaml
+# Katalog wkładek DLFC (Drain Line Flow Control) wg rodziny obudów.
+# Dane na podstawie katalogu Clack (serie V3162, V3190, V3080BSPT, V3051BSPT, V3764BSPT).
+
+housings:
+  "3/4\"":
+    code: V3162
+    thread: 3/4" BSPT
+    range_gpm: [0.7, 10]
+    inserts:
+      - { code: V3162-0007, flow_gpm: 0.7 }
+      - { code: V3162-0010, flow_gpm: 1.0 }
+      - { code: V3162-0015, flow_gpm: 1.5 }
+      - { code: V3162-0020, flow_gpm: 2.0 }
+      - { code: V3162-0025, flow_gpm: 2.5 }
+      - { code: V3162-0030, flow_gpm: 3.0 }
+      - { code: V3162-0040, flow_gpm: 4.0 }
+      - { code: V3162-0050, flow_gpm: 5.0 }
+      - { code: V3162-0060, flow_gpm: 6.0 }
+      - { code: V3162-0080, flow_gpm: 8.0 }
+      - { code: V3162-0100, flow_gpm: 10.0 }
+
+  "1\"":
+    code: V3190
+    thread: 1" BSPT
+    range_gpm: [9, 25]
+    inserts:
+      - { code: V3190-0009, flow_gpm: 9.0 }
+      - { code: V3190-0012, flow_gpm: 12.0 }
+      - { code: V3190-0015, flow_gpm: 15.0 }
+      - { code: V3190-0020, flow_gpm: 20.0 }
+      - { code: V3190-0025, flow_gpm: 25.0 }
+
+  "1.25\"":
+    code: V3079BSPT
+    thread: 1¼" BSPT
+    range_gpm: [25, 40]
+    inserts:
+      - { code: V3079-0025, flow_gpm: 25.0 }
+      - { code: V3079-0030, flow_gpm: 30.0 }
+      - { code: V3079-0035, flow_gpm: 35.0 }
+      - { code: V3079-0040, flow_gpm: 40.0 }
+
+  "1.5\"":
+    code: V3080BSPT
+    thread: 1½" BSPT
+    range_gpm: [40, 60]
+    inserts:
+      - { code: V3080-0040, flow_gpm: 40.0 }
+      - { code: V3080-0045, flow_gpm: 45.0 }
+      - { code: V3080-0050, flow_gpm: 50.0 }
+      - { code: V3080-0055, flow_gpm: 55.0 }
+      - { code: V3080-0060, flow_gpm: 60.0 }
+
+  "2\"":
+    code: V3051BSPT
+    thread: 2" BSPT
+    range_gpm: [60, 100]
+    inserts:
+      - { code: V3051-0060, flow_gpm: 60.0 }
+      - { code: V3051-0075, flow_gpm: 75.0 }
+      - { code: V3051-0080, flow_gpm: 80.0 }
+      - { code: V3051-0090, flow_gpm: 90.0 }
+      - { code: V3051-0100, flow_gpm: 100.0 }
+
+  "3\"":
+    code: V3764BSPT
+    thread: 3" BSPT
+    range_gpm: [100, 180]
+    inserts:
+      - { code: V3764-0100, flow_gpm: 100.0 }
+      - { code: V3764-0120, flow_gpm: 120.0 }
+      - { code: V3764-0140, flow_gpm: 140.0 }
+      - { code: V3764-0160, flow_gpm: 160.0 }
+      - { code: V3764-0180, flow_gpm: 180.0 }
+
+selection_rules:
+  description: >
+    Algorytm doboru DLFC:
+    1. Oblicz wymagany przepływ płukania Q_bw_target [gpm] = area_sqft * 10 (domyślnie 10 gpm/ft²)
+    2. Znajdź w katalogu najbliższą wartość flow_gpm ≤ Q_bw_target
+    3. Jeśli żaden wkład nie spełnia (zbyt mały/duży), dobierz z sąsiedniej obudowy
+    4. Zwróć kod wkładki i obudowy
+
+  safety_margin_percent: 5
+  min_backwash_rate_gpm_per_sqft: 6
+  max_backwash_rate_gpm_per_sqft: 15

@@ -1,0 +1,105 @@
+# data/regen_times.yaml
+# Czas trwania i przepływy dla etapów regeneracji zmiękczaczy wody
+# (Backwash, Brine Draw, Slow Rinse, Fast Rinse, Brine Fill)
+
+units:
+  gpm_to_lpm: 3.785
+  min_to_s: 60
+
+regen_stages:
+  backwash:
+    description: "Płukanie wsteczne (Backwash)"
+    default_time_min:
+      domowy: 10
+      przemysłowy: 15
+    flow_rate_m3h_per_ft2: [7, 12]   # odpowiada 4–6 gpm/ft²
+    expansion_per_mh_percent: 3.5    # % ekspansji na 1 m/h (15–20°C)
+    typical_expansion_percent: [30, 40]
+    notes: >
+      Celem etapu jest rozluźnienie złoża i usunięcie zanieczyszczeń mechanicznych.
+      Długość płukania dobiera się tak, aby ekspansja złoża wynosiła 30–40%.
+
+  brine_draw:
+    description: "Zasysanie solanki (Brine Draw)"
+    default_time_min:
+      domowy: 30
+      przemysłowy: 40
+    flow_lpm_per_blfc_inch:
+      "3/8": 1.9
+      "1/2": 3.8
+      "1": 8.3
+    notes: >
+      W tym etapie solanka przepływa przez złoże z prędkością określoną przez inżektor.
+      Czas dobiera się tak, aby cała ilość solanki została wprowadzona w ciągu 25–40 min.
+
+  slow_rinse:
+    description: "Powolne płukanie (Slow Rinse)"
+    default_time_min:
+      domowy: 20
+      przemysłowy: 30
+    flow_gpm_per_ft2: [0.5, 1.0]
+    notes: >
+      Etap po zasysaniu solanki – woda płucze złoże wolnym strumieniem,
+      wypierając nadmiar jonów Na+ i wyrównując stężenie w kolumnie.
+
+  fast_rinse:
+    description: "Szybkie płukanie (Fast Rinse)"
+    default_time_min:
+      domowy: 10
+      przemysłowy: 15
+    flow_gpm_per_ft2: [2, 4]
+    notes: >
+      Płukanie końcowe – wypłukanie resztek solanki i przygotowanie złoża do pracy.
+      Wydajność powinna odpowiadać 2–4 BV (objętości złoża).
+
+  refill:
+    description: "Napełnianie zbiornika solanki (Brine Fill)"
+    default_time_min:
+      domowy: 10
+      przemysłowy: 15
+    refill_rate_lpm:
+      "3/8": 1.9
+      "1/2": 3.8
+      "1": 8.3
+    notes: >
+      Etap napełniania zależy od prędkości BLFC i potrzebnej ilości solanki.
+      Program oblicza czas napełniania jako: t = Qsolanki / przepływ_BLFC.
+
+regen_modes:
+  co_current:
+    name: "Regeneracja współprądowa (downflow)"
+    salt_dose_factor: 1.0
+    water_use_factor: 1.0
+    stage_time_modifier:
+      backwash: 1.0
+      brine_draw: 1.0
+      slow_rinse: 1.0
+      fast_rinse: 1.0
+      refill: 1.0
+    notes: >
+      Klasyczna metoda regeneracji, prostsza i tańsza, ale zużywa więcej soli.
+      Zalecana dla układów domowych i standardowych instalacji.
+
+  counter_current:
+    name: "Regeneracja przeciwprądowa (upflow)"
+    salt_dose_factor: 0.8
+    water_use_factor: 0.8
+    stage_time_modifier:
+      backwash: 0.8
+      brine_draw: 0.8
+      slow_rinse: 0.9
+      fast_rinse: 0.8
+      refill: 1.0
+    notes: >
+      Metoda bardziej wydajna – wymaga specjalnych dystrybutorów i zaworów.
+      Zmniejsza zużycie soli i wody przy zachowaniu pełnej wydajności złoża.
+
+selection_rules:
+  description: >
+    Dobór czasów regeneracji:
+    1. Określ typ instalacji (domowy/przemysłowy).
+    2. Dobierz metodę regeneracji (współprądowa/przeciwprądowa).
+    3. Dostosuj czasy etapów według wielkości zbiornika i głowicy.
+    4. Dla regeneracji przeciwprądowej skróć czasy o 15–20%.
+  max_total_regen_time_min: 120
+  target_total_regen_time_min: [70, 100]

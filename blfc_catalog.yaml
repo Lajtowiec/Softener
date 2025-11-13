@@ -1,0 +1,56 @@
+# data/blfc_catalog.yaml
+# Katalog wkładek BLFC (Brine Line Flow Control) do zaworu solankowego Clack.
+# Wartości typowe dla CI/CN/CK/WS1–WS3 (zgodnie z dokumentacją Clack i tabelami).
+
+housings:
+  "3/8\"":
+    code: V4144-01
+    connection: "kolanko 3/8\""
+    typical_applications: ["WS1", "WS1.25", "WS1.5"]
+    inserts:
+      - { code: V4144-0025, flow_gpm: 0.25 }
+      - { code: V4144-0050, flow_gpm: 0.50 }
+    notes: "Standard dla małych i średnich zmiękczaczy domowych; popularne w VTT/Impression."
+
+  "1/2\"":
+    code: V3552
+    connection: "gwint 1/2\" BSP"
+    typical_applications: ["WS1.5", "WS2", "WS2QC"]
+    inserts:
+      - { code: V3552-0050, flow_gpm: 0.50 }
+      - { code: V3552-0100, flow_gpm: 1.00 }
+      - { code: V3552-0150, flow_gpm: 1.50 }
+    notes: "Dla większych zbiorników 18–24\", standard dla WS1.5–WS2."
+
+  "1\"":
+    code: V3008-02
+    connection: "kolanko 1\""
+    typical_applications: ["WS2H", "WS3"]
+    inserts:
+      - { code: V3008-0100, flow_gpm: 1.00 }
+      - { code: V3008-0200, flow_gpm: 2.00 }
+      - { code: V3008-0300, flow_gpm: 3.00 }
+    notes: "Dla dużych przemysłowych instalacji – wymagane krótsze czasy refill."
+
+selection_rules:
+  description: >
+    Algorytm doboru BLFC:
+    1. Oblicz ilość soli na cykl [kg] → z profilu soli i objętości żywicy.
+    2. Oblicz objętość solanki do wytworzenia: V_brine = sól [kg] / 0.30 [kg/L].
+    3. Oblicz przepływ dla każdej wkładki: Q [L/min] = flow_gpm * 3.785.
+    4. Czas refill = V_brine / Q.
+    5. Wybierz wkładkę, dla której czas refill ∈ [8, 45] min (preferuj środek okna).
+    6. Jeśli nie mieści się w oknie → zwiększ lub zmniejsz wkładkę, by zbliżyć się do środka.
+    7. Zwróć kod wkładki i housing.
+
+  target_time_window_min: [8, 45]
+  prefer_midpoint_min: 20
+  salt_concentration_kg_per_L: 0.30
+  default_housing: "3/8\""
+  default_insert_gpm: 0.50
+
+safety:
+  min_flow_gpm: 0.25
+  max_flow_gpm: 3.00
+  min_refill_time_min: 5
+  max_refill_time_min: 60

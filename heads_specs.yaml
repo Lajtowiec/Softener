@@ -1,0 +1,144 @@
+# data/heads_specs.yaml
+# Specyfikacje głowic Clack (wg katalogu Alamo Water Poland i Clack Corp.)
+
+common_units:
+  flow_gpm_to_m3h: 0.227
+  pressure_bar_per_psi: 0.06895
+
+heads:
+
+  WS1:
+    size_inch: 1.0
+    nominal_flow_gpm: 27
+    max_flow_gpm: 32
+    backwash_gpm: 27
+    working_pressure_bar: [1.5, 8.0]
+    connection_thread: 1"
+    compatible_tanks_inch: [6, 8, 9, 10, 12, 14]
+    compatible_modes: ["solo", "twin_alternating", "parallel_2", "series"]
+    available_controllers: ["TC", "EI", "CI", "CK", "CN"]
+    injector_range: ["A", "H"]
+    brine_line_size_inch: 3/8
+    drain_line_size_inch: 3/4
+    notes: >
+      Najpopularniejsza głowica do zmiękczania i filtracji wstecznej. 
+      Obsługuje większość aplikacji przemysłowych i laboratoryjnych.
+      W trybie TWIN może być zasilana z kontrolera systemowego Clack Pallas CK/CN.
+
+  WS1.25:
+    size_inch: 1.25
+    nominal_flow_gpm: 34
+    max_flow_gpm: 40
+    backwash_gpm: 32
+    working_pressure_bar: [1.5, 8.0]
+    connection_thread: 1.25"
+    compatible_tanks_inch: [12, 14, 16]
+    compatible_modes: ["solo", "twin_alternating", "parallel_2"]
+    available_controllers: ["EI", "CI", "CK", "CN"]
+    injector_range: ["B", "E"]
+    brine_line_size_inch: 3/8
+    drain_line_size_inch: 3/4
+    notes: >
+      Głowica dla średnich i większych stacji przemysłowych.
+      Popularna w wersjach CI i CK do pracy alternatywnej lub równoległej.
+
+  WS1.5:
+    size_inch: 1.5
+    nominal_flow_gpm: 60
+    max_flow_gpm: 70
+    backwash_gpm: 52
+    working_pressure_bar: [1.5, 8.0]
+    connection_thread: 1.5"
+    compatible_tanks_inch: [16, 18, 21]
+    compatible_modes: ["solo", "twin_alternating", "parallel_2", "series"]
+    available_controllers: ["EI", "CI", "CK", "CN"]
+    injector_range: ["C", "F"]
+    brine_line_size_inch: 1/2
+    drain_line_size_inch: 1"
+    notes: >
+      Do instalacji o dużym zapotrzebowaniu na wodę; wersje plastikowe WS1.5P dostępne dla Twin Alternating.
+
+  WS2:
+    size_inch: 2.0
+    nominal_flow_gpm: 115
+    max_flow_gpm: 125
+    backwash_gpm: 80
+    working_pressure_bar: [2.0, 8.0]
+    connection_thread: 2"
+    compatible_tanks_inch: [18, 21, 24, 30]
+    compatible_modes: ["solo", "twin_alternating", "parallel_2", "series"]
+    available_controllers: ["EI", "CI", "CK", "CN"]
+    injector_range: ["A", "G"]
+    brine_line_size_inch: 1/2
+    drain_line_size_inch: 1"
+    notes: >
+      Przemysłowa głowica 2-calowa. Może współpracować z zaworem MAV i wodomierzem zewnętrznym.
+      Wymaga transformatora 230/15V DC (V3186EU-06).
+
+  WS2QC:
+    size_inch: 2.0
+    nominal_flow_gpm: 125
+    max_flow_gpm: 135
+    backwash_gpm: 85
+    working_pressure_bar: [2.0, 8.0]
+    connection_thread: 2" QC (Quick Connect)
+    compatible_tanks_inch: [21, 24, 30]
+    compatible_modes: ["solo", "twin_alternating", "parallel_2", "series"]
+    available_controllers: ["EI", "CI", "CK", "CN"]
+    injector_range: ["A", "G"]
+    brine_line_size_inch: 1/2
+    drain_line_size_inch: 1.25
+    notes: >
+      Wersja WS2 z szybkozłączem QC i możliwością pracy w konfiguracjach TM lub SM.
+      Współpracuje z podstawami V3064 lub V3260BSPT-02.
+
+  WS2H:
+    size_inch: 2.0 (heavy-duty)
+    nominal_flow_gpm: 125
+    max_flow_gpm: 150
+    backwash_gpm: 125
+    working_pressure_bar: [2.0, 8.0]
+    connection_thread: 2" BSPT / 4" TM
+    compatible_tanks_inch: [30, 36, 42]
+    compatible_modes: ["solo", "twin_alternating", "parallel_2", "parallel_3"]
+    available_controllers: ["EI", "CI"]
+    injector_range: ["D", "H"]
+    brine_line_size_inch: 1"
+    drain_line_size_inch: 1.5"
+    notes: >
+      Wzmocniona wersja WS2 przeznaczona do dużych układów przemysłowych i SBF.
+      Obsługuje tryby Twin, Triplex i Quad do 16 głowic w systemie.
+
+  WS3:
+    size_inch: 3.0
+    nominal_flow_gpm: 250
+    max_flow_gpm: 275
+    backwash_gpm: 220
+    working_pressure_bar: [2.0, 8.0]
+    connection_thread: 3" BSPT / 6" TM
+    compatible_tanks_inch: [42, 48, 63]
+    compatible_modes: ["solo", "twin_alternating", "parallel_2", "parallel_3"]
+    available_controllers: ["EI"]
+    injector_range: ["E", "H"]
+    brine_line_size_inch: 1"
+    drain_line_size_inch: 2"
+    notes: >
+      Największa głowica Clack. Może pracować w systemach Twin, Triplex lub Quad w konfiguracji SBF (Stage By Flow).
+      Wymaga osobnego sterownika systemowego i pompy solanki.
+
+  VTT:
+    size_inch: 1.0
+    nominal_flow_gpm: 27
+    max_flow_gpm: 30
+    backwash_gpm: 27
+    working_pressure_bar: [1.5, 8.0]
+    connection_thread: 1"
+    compatible_tanks_inch: [8, 10, 12]
+    compatible_modes: ["twin_alternating"]
+    available_controllers: ["CI", "CK", "CN"]
+    injector_range: ["E"]
+    brine_line_size_inch: 3/8
+    drain_line_size_inch: 3/4
+    notes: >
+      Głowica Twin Alternating z orurowaniem fabrycznym (V169 lub V4052-01). 
+      W pełni automatyczna regeneracja naprzemienna. Wymaga parzystej liczby kolumn.

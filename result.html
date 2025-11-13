@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <title>Wyniki doboru zmiękczacza</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg:#020617;
+      --card:#020617;
+      --card2:#020617;
+      --border:#1f2937;
+      --ink:#e5e7eb;
+      --muted:#9ca3af;
+      --accent:#22d3ee;
+      --bad:#f97373;
+    }
+    html,body{
+      margin:0; padding:0;
+      background:radial-gradient(circle at top,#0f172a,#020617 60%);
+      color:var(--ink);
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    }
+    .wrap{max-width:1040px;margin:28px auto 60px;padding:0 16px;}
+    h1{margin-top:0;font-size:28px;}
+    a.back{color:var(--accent);text-decoration:none;font-size:14px;}
+    a.back:hover{text-decoration:underline;}
+    .cards{display:flex;flex-direction:column;gap:16px;margin-top:16px;}
+    .card{
+      background:rgba(15,23,42,.85);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:16px 18px 14px;
+    }
+    .card h2{margin:0 0 10px;font-size:18px;}
+    .card small{color:var(--muted);}
+    .grid2{
+      display:grid;
+      grid-template-columns: 1.8fr 1.2fr;
+      gap:8px 24px;
+      font-size:14px;
+    }
+    .grid2 div.label{color:var(--muted);}
+    .grid2 div.value{font-weight:500;}
+    .section-title{font-weight:600;margin:8px 0 6px;font-size:15px;}
+    .hr{border:0;height:1px;background:#1e293b;margin:10px 0;}
+    .tag{
+      display:inline-flex;align-items:center;
+      border-radius:999px;
+      border:1px solid #1e293b;
+      padding:2px 10px;
+      font-size:11px;
+      color:var(--muted);
+      margin-right:6px;
+    }
+    .errors{
+      border:1px solid #7f1d1d;
+      background:rgba(127,29,29,.25);
+      color:#fecaca;
+    }
+    .errors ul{margin:6px 0 0 18px;padding:0;font-size:14px;}
+    .errors h2{color:#fecaca;}
+    @media (max-width:860px){
+      .grid2{grid-template-columns:1fr 1fr;}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <a href="/" class="back">← Wróć do formularza</a>
+  <h1>Wyniki doboru zmiękczacza</h1>
+
+  {% set errors      = result.get("errors", []) %}
+  {% set inputs      = result.get("inputs", {}) %}
+  {% set resin       = result.get("resin", result.get("calc", {})) %}
+  {% set hydraulics  = result.get("hydraulics", {}) %}
+  {% set salt        = result.get("salt", {}) %}
+  {% set mode        = result.get("mode", {}) %}
+
+  {% if errors and errors|length > 0 %}
+    <div class="card errors">
+      <h2>Błędy danych wejściowych</h2>
+      <p>Popraw poniższe punkty w formularzu i spróbuj ponownie:</p>
+      <ul>
+        {% for e in errors %}
+          <li>{{ e }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% else %}
+
+  <div class="cards">
+
+    <!-- 1. Wejścia -->
+    <div class="card">
+      <h2>1. Dane wejściowe</h2>
+      <div class="tag">Tryb: {{ mode.get("label","auto") }}</div>
+      <div class="tag">Kolumn: {{ mode.get("columns", "-") }}</div>
+      <div class="tag">Metoda regen.: {{ inputs.get("regen_method_label","-") }}</div>
+
+      <hr class="hr" />
+      <div class="section-title">Hydraulika i obciążenie</div>
+      <div class="grid2">
+        <div class="label">Przepływ szczytowy</div>
+        <div class="value">
+          {{ "%.3f"|format(inputs.get("q_peak_m3h",0) or 0) }} m³/h
+        </div>
+
+        <div class="label">Przepływ średni (jeśli podano)</div>
+        <div class="value">
+          {% if inputs.get("q_avg_m3h") %}
+            {{ "%.3f"|format(inputs.q_avg_m3h) }} m³/h
+          {% else %}
+            —
+          {% endif %}
+        </div>
+
+        <div class="label">Zużycie dobowe (jeśli podano)</div>
+        <div class="value">
+          {% if inputs.get("V_day_m3") %}
+            {{ "%.2f"|format(inputs.V_day_m3) }} m³/d
+          {% else %}
+            —
+          {% endif %}
+        </div>
+
+        <div class="label">Docelowy odstęp między regen.</div>
+        <div class="value">
+          {{ "%.1f"|format(inputs.get("target_h",0) or 0) }} h
+        </div>
+
+        <div class="label">Współczynnik bezpieczeństwa</div>
+        <div class="value">
+          {{ "%.2f"|format(inputs.get("safety_factor",1.0) or 1.0) }}
+        </div>
+
+        <div class="label">Max prędkość liniowa Oh (jeśli podano)</div>
+        <div class="value">
+          {% if inputs.get("oh_max_mh") %}
+            {{ "%.1f"|format(inputs.oh_max_mh) }} m/h
+          {% else %}
+            —
+          {% endif %}
+        </div>
+      </div>
+
+      <hr class="hr" />
+      <div class="section-title">Jakość wody</div>
+      {% set h = inputs.get("hardness", {}) %}
+      <div class="grid2">
+        <div class="label">Twardość ogólna</div>
+        <div class="value">
+          {{ "%.2f"|format(h.get("dH",0) or 0) }} °dH
+        </div>
+
+        <div class="label">Twardość w bilansie jonowym</div>
+        <div class="value">
+          {{ "%.3f"|format(h.get("mval_per_L",0) or 0) }} mval/L
+        </div>
+      </div>
+
+      <hr class="hr" />
+      <div class="section-title">Złoże i rezerwa solanki</div>
+      <div class="grid2">
+        <div class="label">Zdolność jonowymienna (katalogowa)</div>
+        <div class="value">
+          {{ "%.3f"|format(inputs.get("eq_per_L",0) or 0) }} eq/L
+        </div>
+
+        <div class="label">Zakładana wydajność żywicy</div>
+        <div class="value">
+          {{ "%.1f"|format(inputs.get("efficiency_pct",0) or 0) }} %
+        </div>
+
+        <div class="label">Rezerwa solanki</div>
+        <div class="value">
+          {{ inputs.get("brine_reserve_x",2) or 2 }} regeneracje
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Pojemność i objętość żywicy -->
+    <div class="card">
+      <h2>2. Pojemność robocza i objętość żywicy</h2>
+      <div class="grid2">
+        <div class="label">Pojemność robocza (przeliczona)</div>
+        <div class="value">
+          {{ "%.2f"|format(resin.get("capacity_m3dH_per_L",0) or 0) }} m³·°dH / L
+        </div>
+
+        <div class="label">Całkowita objętość żywicy</div>
+        <div class="value">
+          {{ "%.2f"|format(resin.get("V_resin_total_L",0) or 0) }} L
+        </div>
+
+        <div class="label">Objętość na 1 kolumnę</div>
+        <div class="value">
+          {{ "%.2f"|format(resin.get("V_resin_per_column_L",0) or 0) }} L
+        </div>
+
+        <div class="label">Planowana objętość z punktu widzenia hydrauliki (min.)</div>
+        <div class="value">
+          {% if hydraulics.get("V_min_hydraulic_L") %}
+            {{ "%.2f"|format(hydraulics.V_min_hydraulic_L) }} L
+          {% else %}
+            —
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Obciążenia i odstęp między regeneracjami -->
+    <div class="card">
+      <h2>3. Obciążenia i odstęp między regeneracjami</h2>
+      <div class="grid2">
+        <div class="label">Ładunek między regeneracjami (Q · C)</div>
+        <div class="value">
+          {{ "%.2f"|format(resin.get("load_m3dH",0) or 0) }} m³·°dH
+        </div>
+
+        <div class="label">Odstęp między regeneracjami – wariant średni</div>
+        <div class="value">
+          {% if resin.get("t_between_regen_h_avg") %}
+            {{ "%.2f"|format(resin.t_between_regen_h_avg) }} h
+          {% else %}
+            —
+          {% endif %}
+        </div>
+
+        <div class="label">Odstęp między regeneracjami – wariant szczytowy</div>
+        <div class="value">
+          {% if resin.get("t_between_regen_h_peak") %}
+            {{ "%.2f"|format(resin.t_between_regen_h_peak) }} h
+          {% else %}
+            —
+          {% endif %}
+        </div>
+
+        <div class="label">Objętość wody między regeneracjami</div>
+        <div class="value">
+          {{ "%.2f"|format(resin.get("Q_between_regen_m3",0) or 0) }} m³
+        </div>
+      </div>
+
+      <hr class="hr" />
+      <small>
+        Wyjaśnienie: czas między regeneracjami liczony jest wg Twojej metody:
+        <br/>
+        V<sub>żywicy</sub> = Q<sub>między regen.</sub> · C / (eq/L · wydajność),
+        z uwzględnieniem współczynnika bezpieczeństwa.
+      </small>
+    </div>
+
+    <!-- 4. Hydraulika i zbiornik -->
+    <div class="card">
+      <h2>4. Hydraulika i zbiornik</h2>
+      <div class="grid2">
+        <div class="label">Minimalna objętość z warunku Q<sub>peak</sub>/Oh</div>
+        <div class="value">
+          {% if hydraulics.get("V_min_hydraulic_L") %}
+            {{ "%.2f"|format(hydraulics.V_min_hydraulic_L) }} L
+          {% else %}
+            —
+          {% endif %}
+        </div>
+
+        <div class="label">Prędkość liniowa przy Q<sub>peak</sub></div>
+        <div class="value">
+          {% if hydraulics.get("v_lin_peak_mh") %}
+            {{ "%.2f"|format(hydraulics.v_lin_peak_mh) }} m/h
+          {% else %}
+            —
+          {% endif %}
+        </div>
+
+        <div class="label">Wybrany zbiornik (jeśli zaimplementowano dobór)</div>
+        <div class="value">
+          {{ hydraulics.get("tank_label","—") }}
+        </div>
+
+        <div class="label">Stopień zasypu (przyjęty)</div>
+        <div class="value">
+          {{ "%.0f"|format(hydraulics.get("fill_pct",80) or 80) }} %
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Sól i regeneracja -->
+    <div class="card">
+      <h2>5. Sól i parametry regeneracji</h2>
+      <div class="grid2">
+        <div class="label">Profil dawki</div>
+        <div class="value">{{ salt.get("profile","-") }}</div>
+
+        <div class="label">Dawka soli</div>
+        <div class="value">
+          {% if salt.get("g_per_L") %}
+            {{ "%.1f"|format(salt.g_per_L) }} g NaCl / L żywicy
+          {% else %}
+            —
+          {% endif %}
+        </div>
+
+        <div class="label">Zapotrzebowanie soli na 1 regenerację</div>
+        <div class="value">
+          {% if salt.get("kg_per_regen") %}
+            {{ "%.2f"|format(salt.kg_per_regen) }} kg NaCl
+          {% else %}
+            —
+          {% endif %}
+        </div>
+
+        <div class="label">Zapas soli na zadane x regeneracji</div>
+        <div class="value">
+          {% if salt.get("kg_for_reserve") %}
+            {{ "%.2f"|format(salt.kg_for_reserve) }} kg NaCl
+          {% else %}
+            —
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div><!-- .cards -->
+
+  {% endif %}
+
+</div>
+</body>
+</html>

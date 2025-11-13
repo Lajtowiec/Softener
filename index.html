@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Softener Sizing — Wejście</title>
+<style>
+  :root { --bg:#0f172a; --card:#111827; --ink:#e5e7eb; --muted:#94a3b8; --acc:#22d3ee; }
+  html,body { margin:0; padding:0; background:var(--bg); color:var(--ink); font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+  .wrap { max-width: 980px; margin: 32px auto 64px; padding: 0 16px; }
+  h1 { font-weight: 700; letter-spacing: .3px; }
+  .card { background: var(--card); border: 1px solid #1f2937; border-radius: 16px; padding: 18px 20px; margin: 16px 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+  .row > div { display:flex; flex-direction: column; }
+  label { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+  input[type=number], select, input[type=text] {
+    background: #0b1220; color: var(--ink); border: 1px solid #1f2937; border-radius: 10px; padding: 10px 12px;
+  }
+  .unit { font-size: 12px; color:#9ca3af; margin-left: 6px; }
+  .row-inline { display:flex; align-items:center; gap:12px; flex-wrap: wrap; }
+  .radio { display:flex; gap:10px; align-items:center; }
+  .hint { font-size: 12px; color:#9ca3af; margin-top:6px; }
+  .submit { margin-top: 18px; }
+  button {
+    background: linear-gradient(90deg,#0891b2,#06b6d4); color:#06121f; font-weight: 700;
+    border: none; border-radius: 12px; padding: 12px 18px; cursor:pointer;
+  }
+  .hr { height:1px; background:#1f2937; margin: 10px 0 6px; border:0; }
+  @media (max-width: 860px){
+    .grid, .grid-3, .row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Dobór zmiękczacza — dane wejściowe</h1>
+
+  <form method="POST" action="/calculate" id="calcForm">
+    <!-- Sekcja: Tryb pracy i regeneracja -->
+    <div class="card">
+      <h2>Tryb pracy i regeneracja</h2>
+      <div class="grid">
+        <div>
+          <label for="calc_mode">Tryb pracy (konfiguracja kolumn)</label>
+          <select name="calc_mode" id="calc_mode">
+            <option value="classic">Auto (wg heurystyki)</option>
+            <option value="solo">Solo</option>
+            <option value="twin_alternating">Twin Alternating</option>
+            <option value="parallel_2">Parallel 2</option>
+            <option value="parallel_3">Parallel 3</option>
+            <option value="progressive_flow">Progressive Flow</option>
+            <option value="series">Series (szeregowo)</option>
+          </select>
+          <div class="hint">Kolejność priorytetu selektora: solo → twin_alternating → parallel_2 → parallel_3 → progressive_flow → series.</div>
+        </div>
+        <div>
+          <label for="regen_method">Metoda regeneracji</label>
+          <select name="regen_method" id="regen_method">
+            <option value="">— wybierz —</option>
+            <option value="downflow">Downflow (współprądowa)</option>
+            <option value="upflow">Upflow (przeciwprądowa)</option>
+          </select>
+          <div class="hint">Upflow zwykle pozwala na mniejsze dawki soli przy tej samej zdolności.</div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="resin_grade">Klasa żywicy</label>
+          <select name="resin_grade" id="resin_grade">
+            <option value="">Standard</option>
+            <option value="monosphere">Monosferyczna</option>
+          </select>
+        </div>
+        <div>
+          <label for="brine_reserve_x">Rezerwa solanki (x regeneracji)</label>
+          <input type="number" step="1" min="1" name="brine_reserve_x" id="brine_reserve_x" value="2" />
+          <div class="hint">Twoje założenie serwisowe: solanki na 2 pełne regeneracje w zapasie.</div>
+        </div>
+      </div>
+
+      <!-- NOWA PODSEKCJA: parametry złoża -->
+      <div class="grid">
+        <div>
+          <label for="eq_per_L">Zdolność jonowymienna złoża <span class="unit">[eq/L]</span></label>
+          <input type="number" step="0.01" min="0" name="eq_per_L" id="eq_per_L" placeholder="np. 2,0" required />
+          <div class="hint">Wpisz z karty katalogowej żywicy (np. 2 eq/L). Możesz użyć przecinka lub kropki.</div>
+        </div>
+        <div>
+          <label for="efficiency_pct">Zakładana wydajność żywicy <span class="unit">[%]</span></label>
+          <input type="number" step="0.1" min="1" max="100" name="efficiency_pct" id="efficiency_pct" placeholder="np. 55" required />
+          <div class="hint">Derating z praktyki (np. 55–70%). Używany bezpośrednio w obliczeniach Q·C.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sekcja: Profil zapotrzebowania -->
+    <div class="card">
+      <h2>Profil zapotrzebowania</h2>
+      <div class="grid">
+        <div>
+          <label for="q_peak_m3h">Przepływ szczytowy <span class="unit">[m³/h]</span></label>
+          <input type="number" step="0.001" min="0" name="q_peak_m3h" id="q_peak_m3h" placeholder="np. 3.5" required />
+        </div>
+        <div>
+          <label for="target_h">Docelowy czas między regeneracjami <span class="unit">[h]</span></label>
+          <input type="number" step="1" min="1" name="target_h" id="target_h" value="24" />
+          <div class="hint">Typowo 24 h (dobowy rytm pracy), ale można wydłużyć.</div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="safety_factor">Współczynnik bezpieczeństwa</label>
+          <input type="number" step="0.01" min="1.00" name="safety_factor" id="safety_factor" value="1.10" />
+          <div class="hint">Dodatkowy margines na zmienność obciążenia i hydrauliki (domyślnie 1.10).</div>
+        </div>
+        <div>
+          <label for="oh_max">Max prędkość liniowa / ograniczenia hydrauliczne <span class="unit">[m/h, opcjonalnie]</span></label>
+          <input type="number" step="0.01" min="0" name="oh_max" id="oh_max" placeholder="zostaw puste jeśli nie dotyczy" />
+        </div>
+      </div>
+
+      <!-- NOWA LINIA: V_day + q_avg -->
+      <div class="grid">
+        <div>
+          <label for="V_day_m3">Zużycie dobowe (opcjonalnie) <span class="unit">[m³/d]</span></label>
+          <input type="number" step="0.01" min="0" name="V_day_m3" id="V_day_m3" placeholder="np. 120" />
+          <div class="hint">Jeśli podasz V<span style="font-size:10px;">day</span>, program wyliczy średni przepływ z doby.</div>
+        </div>
+        <div>
+          <label for="q_avg_m3h">Przepływ średni (opcjonalnie) <span class="unit">[m³/h]</span></label>
+          <input type="number" step="0.001" min="0" name="q_avg_m3h" id="q_avg_m3h" placeholder="np. 5" />
+          <div class="hint">Możesz podać V<span style="font-size:10px;">day</span> lub q<span style="font-size:10px;">avg</span>, albo oba. Przynajmniej jedno z nich jest wymagane do części obliczeń.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sekcja: Jakość wody -->
+    <div class="card">
+      <h2>Jakość wody surowej</h2>
+      <div class="row">
+        <div>
+          <label for="hardness_dH">Twardość ogólna <span class="unit">[°dH]</span></label>
+          <input type="number" step="0.01" min="0" name="hardness_dH" id="hardness_dH" placeholder="np. 20" required />
+        </div>
+        <div>
+          <!-- miejsce na przyszłe parametry (Fe, Mn, itd.) -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Sekcja: Sól i dawki -->
+    <div class="card">
+      <h2>Dawkowanie soli (NaCl)</h2>
+      <div class="row">
+        <div>
+          <label>Profil dawki</label>
+          <div class="row-inline">
+            <label class="radio"><input type="radio" name="salt_mode" value="H"> High</label>
+            <label class="radio"><input type="radio" name="salt_mode" value="S" checked> Standard</label>
+            <label class="radio"><input type="radio" name="salt_mode" value="L"> Low</label>
+            <label class="radio"><input type="radio" name="salt_mode" value="UP"> Upflow (wydajna)</label>
+            <label class="radio"><input type="radio" name="salt_mode" value="CUSTOM"> Custom (g/L)</label>
+          </div>
+          <div class="hint">Orientacyjnie: 140–200 g/L (standard), 100–120 g/L (wydajna/niska twardość), do 240 g/L przy bardzo twardej wodzie. Upflow zwykle wymaga mniej soli.</div>
+        </div>
+        <div id="customSaltBox" style="display:none;">
+          <label for="salt_g_per_L">Własna dawka soli (jeśli CUSTOM) <span class="unit">[g NaCl / L żywicy]</span></label>
+          <input type="number" step="1" min="50" max="500" name="salt_g_per_L" id="salt_g_per_L" placeholder="np. 180" />
+        </div>
+      </div>
+    </div>
+
+    <div class="submit">
+      <button type="submit">Oblicz</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  // Pokaż/ukryj pole custom g/L:
+  const saltRadios = document.querySelectorAll('input[name="salt_mode"]');
+  const customBox = document.getElementById('customSaltBox');
+  function updateCustomBox() {
+    const sel = [...saltRadios].find(r => r.checked)?.value || "S";
+    customBox.style.display = (sel === "CUSTOM") ? "block" : "none";
+  }
+  saltRadios.forEach(r => r.addEventListener('change', updateCustomBox));
+  updateCustomBox();
+</script>
+</body>
+</html>
